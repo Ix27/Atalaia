@@ -20,6 +20,8 @@ Gravador de vídeo em rede (NVR) para uso pessoal. É leve, multiusuário e impo
 | **Detecção e alertas** | Vários jeitos de gerar um alerta e iniciar uma gravação:<br>• **Movimento**: analisa o substream em 160×90 a 4 quadros/s, com zonas desenhadas sobre a imagem; streams pesados (acima de 720p ou H.265) são decodificados na GPU quando há (NVIDIA, VAAPI, D3D11, VideoToolbox); substreams pequenos ficam na CPU, que gasta menos memória.<br>• **Som**: nível em dB do microfone ou do áudio da câmera.<br>• **Eventos da própria câmera (ONVIF)**: movimento, pessoa, veículo, linha cruzada, invasão de área e sabotagem, analisados na câmera, sem custo para o servidor.<br>• **Gatilho externo**: uma URL secreta por câmera/microfone (GET ou POST) para Home Assistant, sensor de porta, campainha ou script.<br>• **Manual**: botão *Disparar alerta* na tela ao vivo.<br>• **Sem sinal**: câmera ou microfone caiu.<br>Ações: aviso na tela com foto, som e notificação do navegador; e-mail com a foto (SMTP próprio ou o do Agent DVR); webhook; e marcação na linha do tempo. **Armado/Desarmado** no topo e horários de alerta por câmera. |
 | **IA de objetos** | Reconhece pessoa, carro, moto, caminhão/ônibus, bicicleta, cachorro, gato, pássaro e mochila/mala no mesmo FFmpeg da análise de movimento (a imagem é decodificada uma vez só). Dois modos: **confirmar movimento** (a IA só olha quando há movimento e só ela gera o alerta, cortando os alarmes falsos de sombra, chuva e folhas) ou **detectar sempre**. Classes, confiança mínima e zonas por câmera. O alerta mostra a foto do quadro analisado com as caixas desenhadas. Roda na GPU via **Vulkan** (NVIDIA desde a GTX 750 Ti, AMD e Intel), com a CPU como reserva. O modelo só é carregado se alguma câmera usar a IA. |
 | **Notificações** | **Telegram** (foto com as caixas), **push no celular** via ntfy (servidor público ou próprio) e **MQTT** com descoberta automática no **Home Assistant**: sensores por câmera e tipo de alerta, objetos vistos, foto do último alerta, chave *Armado* e botão *Disparar alerta*. Cada câmera escolhe os canais. |
+| **Acesso seguro (HTTPS)** | Pela rede, o Atalaia só abre por **HTTPS** e só em aparelhos com o **certificado do usuário** instalado, além da senha (TLS mútuo). O Atalaia tem a própria autoridade certificadora. O certificado do servidor leva o nome e os IPs da máquina e se refaz sozinho quando o IP muda. Cada usuário ganha um certificado quando o administrador o cria, e em *Usuários → Certificado* há o pacote pronto para **Windows** (instalador `.cmd`), **macOS e iPhone/iPad** (perfil `.mobileconfig`), **Android** (`.p12` + autoridade) e **Linux** (script para Chrome e Firefox), cada um com senha gerada na hora e o passo a passo. Usuário bloqueado, removido ou com certificado refeito perde o acesso **na hora**, sem reiniciar. Nomes extras (DDNS para acesso de fora) em *Sistema → Acesso seguro*. Na própria máquina, `http://127.0.0.1:8089` atende sem certificado e nunca sai do computador. |
+| **Aplicativo leve (sem navegador)** | No computador do servidor, o atalho **Atalaia** abre um aplicativo próprio em vez do navegador: ao vivo em 1, 4, 9 ou 16 câmeras, gravações com linha do tempo e velocidade, e alertas com foto. O vídeo é decodificado pela placa de vídeo (libmpv), então ocupa uma fração da memória do Chrome. As configurações continuam na interface web (botão *Configurar*). |
 | **Interface ao vivo** | As telas de Sistema, Câmeras, Microfones, Pastas e Usuários se atualizam sozinhas, só nos cartões que mudaram e sem perder o que você está digitando. Depois de uma atualização do Atalaia, a interface recarrega sozinha. |
 | **Modos de gravação** | **Contínua**; **Só eventos**, com pré e pós-gravação (grava em pedaços de 10 s e guarda só o que um evento cobre, unido num arquivo); **Agenda**, contínua nos horários escolhidos e só eventos fora deles; ou **Não gravar**. |
 | **Linha do tempo** | Zoom de 24 h, 6 h, 1 h ou 15 min, e miniatura do instante ao passar o mouse. Clique para assistir e arraste para selecionar um trecho. Cada arquivo da lista tem miniatura. As miniaturas são geradas sob demanda a partir de quadros-chave (leve mesmo em CPU fraca), ficam em cache limitado e reaproveitam as que o Agent DVR já tinha gerado. |
@@ -31,7 +33,8 @@ Gravador de vídeo em rede (NVR) para uso pessoal. É leve, multiusuário e impo
 
 ## Próximas versões
 
-- PTZ (ONVIF), áudio bidirecional, leitura de placas, reconhecimento facial, timelapse, upload para nuvem e WebRTC para acesso remoto.
+- **0.7:** *Atalaia Agente*, um programa para outros computadores que encontra webcams e microfones, grava e envia para o servidor ou direto para a nuvem (Google Drive, OneDrive, Dropbox, S3).
+- **Depois:** PTZ (ONVIF), áudio bidirecional, WebRTC, leitura de placas, reconhecimento facial e timelapse.
 
 ## Instalação (pacote offline, já vem tudo)
 
@@ -41,17 +44,23 @@ Os pacotes trazem **tudo** o que o Atalaia usa: Python próprio, bibliotecas, FF
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
-| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.5.0_amd64.deb` | `sudo apt install ./atalaia_0.5.0_amd64.deb` |
-| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.5.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.5.0-1.x86_64.rpm` |
-| **Qualquer Linux, sem instalar** | `Atalaia-0.5.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
-| **FreeBSD 14** (amd64) | `atalaia-0.5.0-freebsd14-amd64.pkg` | `pkg add atalaia-0.5.0-freebsd14-amd64.pkg` |
-| **macOS 11 ou mais novo** | `Atalaia-0.5.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
-| **Windows 10/11** (64 bits) | `atalaia-0.5.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.6.0_amd64.deb` | `sudo apt install ./atalaia_0.6.0_amd64.deb` |
+| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.6.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.6.0-1.x86_64.rpm` |
+| **Qualquer Linux, sem instalar** | `Atalaia-0.6.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
+| **FreeBSD 14** (amd64) | `atalaia-0.6.0-freebsd14-amd64.pkg` | `pkg add atalaia-0.6.0-freebsd14-amd64.pkg` |
+| **macOS 11 ou mais novo** | `Atalaia-0.6.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
+| **Windows 10/11** (64 bits) | `atalaia-0.6.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
 
 - **.deb / .rpm:** programa em `/opt/atalaia`, dados em `/var/lib/atalaia`, serviço `atalaia` (systemd) iniciando com o computador. A porta fica em `/etc/default/atalaia`. Para atualizar, instale o pacote novo: configuração e gravações são mantidas. Para remover: `sudo apt remove atalaia` (`purge` apaga também a configuração; gravações nunca são apagadas).
 - **FreeBSD:** o pacote leva um runtime próprio (Python e FFmpeg dos pacotes oficiais do FreeBSD), então instala sem internet. Serviço `atalaia` (rc.d), dados em `/var/db/atalaia`, porta em `sysrc atalaia_port=8090`. Não há NVENC no FreeBSD.
 - **macOS:** ao abrir o app ele registra um serviço do usuário (inicia com o login) e abre a interface. Dados em `~/Library/Application Support/Atalaia`. No .dmg há o `Desinstalar Atalaia.command`.
 - **Windows:** programa em `C:\Program Files\Atalaia`, dados em `C:\ProgramData\Atalaia`, inicia com o Windows mesmo sem ninguém logado. Remova em *Configurações → Aplicativos*.
+
+### Primeiro acesso e HTTPS
+
+- **No próprio servidor:** abra o aplicativo *Atalaia* ou o navegador em `http://127.0.0.1:8089`.
+- **De outro aparelho:** `https://IP-DO-SERVIDOR:8090`. Numa instalação nova, enquanto não existe usuário, a rede aceita o navegador sem certificado para criar o administrador. Logo em seguida a tela oferece o certificado dele. Baixe e instale: daí em diante só entra quem tiver o certificado.
+- **Quem vem da 0.5:** o endereço de rede passa a ser `https://`. Entre pelo servidor (`http://127.0.0.1:8089`), baixe em *Usuários → Certificado* o pacote de cada pessoa e instale nos aparelhos. Os usuários existentes já ganham certificado na atualização.
 
 ### Migrando do Agent DVR
 
@@ -87,7 +96,8 @@ Na instalação o Atalaia mede o processador e a GPU (`atalaia --setup-hardware`
 - No Linux, placas Maxwell usam o driver NVIDIA da série **580**, a última com suporte a elas.
 - Sem AVX tudo funciona, inclusive a IA: as bibliotecas escolhem as instruções da CPU em tempo de execução. Numa CPU sem GPU com Vulkan, a IA usa o modelo *Leve*; com uma GTX 750 Ti ela roda na placa.
 - A IA e seu modelo só ocupam memória se alguma câmera usar a IA. Sem IA o serviço usa cerca de 70 MB de RAM.
-- Com pouca RAM, prefira Linux sem interface gráfica (Debian ou Ubuntu Server).
+- Com pouca RAM, prefira Linux sem interface gráfica (Debian ou Ubuntu Server). Se for usar a tela do próprio servidor, use o aplicativo *Atalaia* em vez do navegador.
+- Listas grandes de gravações (mais de um milhão de arquivos) abrem em milissegundos: índices e contagens em cache.
 
 ## Esqueci a senha
 
