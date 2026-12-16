@@ -29,12 +29,13 @@ Gravador de vídeo em rede (NVR) para uso pessoal. É leve, multiusuário e impo
 | **Baixar o dia** | Um ZIP com todos os arquivos do dia, montado durante o download: não ocupa espaço extra no disco. |
 | **Retenção** | Por pasta: idade máxima, tamanho máximo e espaço livre mínimo no disco. Gravações protegidas (lock) nunca são apagadas. |
 | **Atualizações automáticas** | O Atalaia procura uma versão nova nas releases deste repositório (20 s depois de iniciar e a cada 6 h) e avisa os administradores no topo da tela e em *Sistema*, com as novidades. Com um clique, ou sozinho de madrugada se você ativar, ele baixa o instalador oficial, confere o SHA-256 publicado e instala. Configuração e gravações são mantidas.<br>• **Windows, .deb, .rpm e AppImage**: instala sozinho. No Linux, o serviço roda sem privilégios e só pede a versão; um ajudante do sistema (`atalaia-update.path`) baixa o pacote oficial dessa versão e instala.<br>• **macOS e FreeBSD**: avisa e oferece o link de download.<br>A verificação pode ser desligada em *Sistema → Atualizações*. A consulta ao GitHub é anônima. |
+| **Atalaia Agente** | Um programa à parte para outros computadores (notebook, PC da recepção...): acha sozinho as **webcams e microfones** (Windows, Linux e macOS), grava em H.264 na placa de vídeo quando há (NVENC, Quick Sync, AMF, VideoToolbox) e envia para o servidor e/ou **direto para a nuvem** (Google Drive, OneDrive, Dropbox ou S3, pelo rclone). Sem rede, guarda tudo numa fila local com limite de tamanho e envia quando a conexão volta. O pareamento é por **código de 10 letras** gerado em *Agentes* no servidor: o agente confere que fala com o servidor certo e ganha um certificado próprio (TLS mútuo), revogado na hora se você remover o agente. No servidor, as webcams do agente aparecem no ao vivo (foto a cada 10 s) e nas gravações, e lá se escolhe o que gravar, a resolução, o fps e a qualidade. Se o agente sumir por mais de 90 s, gera alerta de *sem sinal*. |
 | **Hardware** | Roda em Linux, Windows e macOS, em x86-64, ARM64 e ARMv7 (Raspberry Pi). Detecta GPU NVIDIA, Intel QSV/VAAPI e Raspberry Pi, e dá recomendações. Não exige AVX. |
 
 ## Próximas versões
 
-- **0.7:** *Atalaia Agente*, um programa para outros computadores que encontra webcams e microfones, grava e envia para o servidor ou direto para a nuvem (Google Drive, OneDrive, Dropbox, S3).
-- **Depois:** PTZ (ONVIF), áudio bidirecional, WebRTC, leitura de placas, reconhecimento facial e timelapse.
+- **0.8:** PTZ (ONVIF), áudio bidirecional e WebRTC (inclusive ao vivo das webcams dos agentes).
+- **Depois:** leitura de placas, reconhecimento facial, timelapse e revisão rápida.
 
 ## Instalação (pacote offline, já vem tudo)
 
@@ -44,17 +45,27 @@ Os pacotes trazem **tudo** o que o Atalaia usa: Python próprio, bibliotecas, FF
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
-| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.6.0_amd64.deb` | `sudo apt install ./atalaia_0.6.0_amd64.deb` |
-| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.6.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.6.0-1.x86_64.rpm` |
-| **Qualquer Linux, sem instalar** | `Atalaia-0.6.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
-| **FreeBSD 14** (amd64) | `atalaia-0.6.0-freebsd14-amd64.pkg` | `pkg add atalaia-0.6.0-freebsd14-amd64.pkg` |
-| **macOS 11 ou mais novo** | `Atalaia-0.6.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
-| **Windows 10/11** (64 bits) | `atalaia-0.6.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.7.0_amd64.deb` | `sudo apt install ./atalaia_0.7.0_amd64.deb` |
+| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.7.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.7.0-1.x86_64.rpm` |
+| **Qualquer Linux, sem instalar** | `Atalaia-0.7.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
+| **FreeBSD 14** (amd64) | `atalaia-0.7.0-freebsd14-amd64.pkg` | `pkg add atalaia-0.7.0-freebsd14-amd64.pkg` |
+| **macOS 11 ou mais novo** | `Atalaia-0.7.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
+| **Windows 10/11** (64 bits) | `atalaia-0.7.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
 
 - **.deb / .rpm:** programa em `/opt/atalaia`, dados em `/var/lib/atalaia`, serviço `atalaia` (systemd) iniciando com o computador. A porta fica em `/etc/default/atalaia`. Para atualizar, instale o pacote novo: configuração e gravações são mantidas. Para remover: `sudo apt remove atalaia` (`purge` apaga também a configuração; gravações nunca são apagadas).
 - **FreeBSD:** o pacote leva um runtime próprio (Python e FFmpeg dos pacotes oficiais do FreeBSD), então instala sem internet. Serviço `atalaia` (rc.d), dados em `/var/db/atalaia`, porta em `sysrc atalaia_port=8090`. Não há NVENC no FreeBSD.
 - **macOS:** ao abrir o app ele registra um serviço do usuário (inicia com o login) e abre a interface. Dados em `~/Library/Application Support/Atalaia`. No .dmg há o `Desinstalar Atalaia.command`.
 - **Windows:** programa em `C:\Program Files\Atalaia`, dados em `C:\ProgramData\Atalaia`, inicia com o Windows mesmo sem ninguém logado. Remova em *Configurações → Aplicativos*.
+
+### Atalaia Agente (outros computadores)
+
+Instaladores à parte, sem configuração dentro: `atalaia-agente-<versão>-windows-x64-setup.exe` (por usuário, sem pedir administrador), `atalaia-agente_<versão>_amd64.deb`, `atalaia-agente-<versão>-1.x86_64.rpm`, `Atalaia-Agente-<versão>-x86_64.AppImage` e `Atalaia-Agente-<versão>-macos-*.dmg` (o Mac pede permissão de câmera e microfone na primeira vez).
+
+1. No servidor: *Agentes → Gerar código de pareamento*.
+2. No outro computador: abra o *Atalaia Agente*, digite o endereço do servidor (como aparece na tela, com a porta se não for a 8090) e o código.
+3. As webcams e microfones aparecem no servidor. Para mandar também à nuvem: escolha o serviço no agente e clique em *Conectar conta*.
+
+O pareamento usa a porta seguinte à do HTTPS (8091 por padrão; os instaladores do servidor já liberam no firewall). Fechar a janela do agente não para a gravação; ele inicia junto com o computador. Pelo terminal: `atalaia-agente --parear IP CODIGO` e `atalaia-agente --sem-janela`.
 
 ### Primeiro acesso e HTTPS
 
