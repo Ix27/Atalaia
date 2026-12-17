@@ -45,12 +45,12 @@ Os pacotes trazem **tudo** o que o Atalaia usa: Python próprio, bibliotecas, FF
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
-| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.7.1_amd64.deb` | `sudo apt install ./atalaia_0.7.1_amd64.deb` |
-| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.7.1-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.7.1-1.x86_64.rpm` |
-| **Qualquer Linux, sem instalar** | `Atalaia-0.7.1-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
-| **FreeBSD 14** (amd64) | `atalaia-0.7.1-freebsd14-amd64.pkg` | `pkg add atalaia-0.7.1-freebsd14-amd64.pkg` |
-| **macOS 11 ou mais novo** | `Atalaia-0.7.1-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
-| **Windows 10/11** (64 bits) | `atalaia-0.7.1-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.8.0_amd64.deb` | `sudo apt install ./atalaia_0.8.0_amd64.deb` |
+| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.8.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.8.0-1.x86_64.rpm` |
+| **Qualquer Linux, sem instalar** | `Atalaia-0.8.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
+| **FreeBSD 14** (amd64) | `atalaia-0.8.0-freebsd14-amd64.pkg` | `pkg add atalaia-0.8.0-freebsd14-amd64.pkg` |
+| **macOS 11 ou mais novo** | `Atalaia-0.8.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
+| **Windows 10/11** (64 bits) | `atalaia-0.8.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
 
 - **.deb / .rpm:** programa em `/opt/atalaia`, dados em `/var/lib/atalaia`, serviço `atalaia` (systemd) iniciando com o computador. A porta fica em `/etc/default/atalaia`. Para atualizar, instale o pacote novo: configuração e gravações são mantidas. Para remover: `sudo apt remove atalaia` (`purge` apaga também a configuração; gravações nunca são apagadas).
 - **FreeBSD:** o pacote leva um runtime próprio (Python e FFmpeg dos pacotes oficiais do FreeBSD), então instala sem internet. Serviço `atalaia` (rc.d), dados em `/var/db/atalaia`, porta em `sysrc atalaia_port=8090`. Não há NVENC no FreeBSD.
