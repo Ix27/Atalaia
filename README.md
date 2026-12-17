@@ -29,13 +29,14 @@ Gravador de vídeo em rede (NVR) para uso pessoal. É leve, multiusuário e impo
 | **Baixar o dia** | Um ZIP com todos os arquivos do dia, montado durante o download: não ocupa espaço extra no disco. |
 | **Retenção** | Por pasta: idade máxima, tamanho máximo e espaço livre mínimo no disco. Gravações protegidas (lock) nunca são apagadas. |
 | **Atualizações automáticas** | O Atalaia procura uma versão nova nas releases deste repositório (20 s depois de iniciar e a cada 6 h) e avisa os administradores no topo da tela e em *Sistema*, com as novidades. Com um clique, ou sozinho de madrugada se você ativar, ele baixa o instalador oficial, confere o SHA-256 publicado e instala. Configuração e gravações são mantidas.<br>• **Windows, .deb, .rpm e AppImage**: instala sozinho. No Linux, o serviço roda sem privilégios e só pede a versão; um ajudante do sistema (`atalaia-update.path`) baixa o pacote oficial dessa versão e instala.<br>• **macOS e FreeBSD**: avisa e oferece o link de download.<br>A verificação pode ser desligada em *Sistema → Atualizações*. A consulta ao GitHub é anônima. |
-| **Atalaia Agente** | Um programa à parte para outros computadores (notebook, PC da recepção...): acha sozinho as **webcams e microfones** (Windows, Linux e macOS), grava em H.264 na placa de vídeo quando há (NVENC, Quick Sync, AMF, VideoToolbox) e envia para o servidor e/ou **direto para a nuvem** (Google Drive, OneDrive, Dropbox ou S3, pelo rclone). Sem rede, guarda tudo numa fila local com limite de tamanho e envia quando a conexão volta. O pareamento é por **código de 10 letras** gerado em *Agentes* no servidor: o agente confere que fala com o servidor certo e ganha um certificado próprio (TLS mútuo), revogado na hora se você remover o agente. No servidor, as webcams do agente aparecem no ao vivo (foto a cada 10 s) e nas gravações, e lá se escolhe o que gravar, a resolução, o fps e a qualidade. Se o agente sumir por mais de 90 s, gera alerta de *sem sinal*. |
+| **Atalaia Agente** | Um programa à parte para outros computadores (notebook, PC da recepção...): acha sozinho as **webcams e microfones** (Windows, Linux e macOS), grava em H.264 na placa de vídeo quando há (NVENC, Quick Sync, AMF, VideoToolbox) e envia para o servidor e/ou **direto para a nuvem** (Google Drive, OneDrive, Dropbox ou S3, pelo rclone). Sem rede, guarda tudo numa fila local com limite de tamanho e envia quando a conexão volta. O pareamento é por **código de 10 letras** gerado em *Agentes* no servidor: o agente confere que fala com o servidor certo e ganha um certificado próprio (TLS mútuo), revogado na hora se você remover o agente. No servidor, as webcams do agente aparecem no ao vivo (foto a cada 10 s) e nas gravações, e lá se escolhe o que gravar, a resolução, o fps e a qualidade. Se o agente sumir por mais de 90 s, gera alerta de *sem sinal*. O intervalo de envio é configurável (imediato até 24 h), há botão *Enviar agora* no agente e no servidor, o rodapé mostra o último envio (arquivos e tamanho) e o agente pode se **atualizar sozinho**. |
+| **PTZ, WebRTC e falar pela câmera** | Na tela cheia: setas, zoom, posições salvas (ONVIF), vídeo ao vivo por WebRTC com menos atraso e áudio bidirecional para falar pela câmera, respeitando as permissões de cada usuário. |
+| **Leitura de placas e reconhecimento facial** | Opcional, por câmera. A IA de objetos acha o veículo ou a pessoa no stream secundário; só então o Atalaia pega o quadro em resolução cheia do stream principal e lê a placa (inclusive Mercosul) ou compara o rosto com as pessoas cadastradas por foto. Listas *Conhecida*, *Alertar* e *Ignorar*, alertas de *Placa* e *Rosto* com foto, busca por placa, câmera e período, e retenção própria (padrão 30 dias). Roda em ncnn, na GPU (Vulkan) ou em CPU sem AVX. Os modelos (assinados) só são baixados quando você liga o recurso. Rostos são dados biométricos: ficam só no seu servidor. |
 | **Hardware** | Roda em Linux, Windows e macOS, em x86-64, ARM64 e ARMv7 (Raspberry Pi). Detecta GPU NVIDIA, Intel QSV/VAAPI e Raspberry Pi, e dá recomendações. Não exige AVX. |
 
 ## Próximas versões
 
-- **0.8:** PTZ (ONVIF), áudio bidirecional e WebRTC (inclusive ao vivo das webcams dos agentes).
-- **Depois:** leitura de placas, reconhecimento facial, timelapse e revisão rápida.
+- **1.0:** timelapse, revisão rápida de eventos e acabamento para a migração completa do Agent DVR.
 
 ## Instalação (pacote offline, já vem tudo)
 
@@ -45,12 +46,12 @@ Os pacotes trazem **tudo** o que o Atalaia usa: Python próprio, bibliotecas, FF
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
-| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.8.0_amd64.deb` | `sudo apt install ./atalaia_0.8.0_amd64.deb` |
-| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.8.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.8.0-1.x86_64.rpm` |
-| **Qualquer Linux, sem instalar** | `Atalaia-0.8.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
-| **FreeBSD 14** (amd64) | `atalaia-0.8.0-freebsd14-amd64.pkg` | `pkg add atalaia-0.8.0-freebsd14-amd64.pkg` |
-| **macOS 11 ou mais novo** | `Atalaia-0.8.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
-| **Windows 10/11** (64 bits) | `atalaia-0.8.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_0.9.0_amd64.deb` | `sudo apt install ./atalaia_0.9.0_amd64.deb` |
+| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-0.9.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-0.9.0-1.x86_64.rpm` |
+| **Qualquer Linux, sem instalar** | `Atalaia-0.9.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
+| **FreeBSD 14** (amd64) | `atalaia-0.9.0-freebsd14-amd64.pkg` | `pkg add atalaia-0.9.0-freebsd14-amd64.pkg` |
+| **macOS 11 ou mais novo** | `Atalaia-0.9.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
+| **Windows 10/11** (64 bits) | `atalaia-0.9.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
 
 - **.deb / .rpm:** programa em `/opt/atalaia`, dados em `/var/lib/atalaia`, serviço `atalaia` (systemd) iniciando com o computador. A porta fica em `/etc/default/atalaia`. Para atualizar, instale o pacote novo: configuração e gravações são mantidas. Para remover: `sudo apt remove atalaia` (`purge` apaga também a configuração; gravações nunca são apagadas).
 - **FreeBSD:** o pacote leva um runtime próprio (Python e FFmpeg dos pacotes oficiais do FreeBSD), então instala sem internet. Serviço `atalaia` (rc.d), dados em `/var/db/atalaia`, porta em `sysrc atalaia_port=8090`. Não há NVENC no FreeBSD.
