@@ -37,7 +37,6 @@ Gravador de vídeo em rede (NVR) para uso pessoal. É leve, multiusuário e impo
 | **Revisão rápida** | Um evento por vez, com o vídeo começando 5 s antes, de 1x a 8x. Teclado: setas para navegar, Enter marca como visto e passa ao próximo. *Marcar todos como vistos*. |
 | **Timelapse** | O dia inteiro ou um trecho, de 60x a 3600x, até 7 dias. Usa só os quadros-chave (leve em CPU fraca) e codifica na GPU NVIDIA quando houver. |
 | **Aplicativo Android** | Mostra no celular o que está no servidor: ao vivo, gravações, alertas, revisão e relatório. **Só assiste**: não usa a câmera nem o microfone do celular, e configurar é no computador. O vínculo é por **código de uso único**, como no agente: cada celular ganha um certificado próprio, com a chave presa ao aparelho, e entra sem senha. Remover o celular corta o acesso na hora. |
-| **Avisos com o Atalaia fechado** | Opcional, pelo **Firebase** com o seu próprio projeto (*Sistema → Firebase*): alertas no navegador e no aplicativo. Pelo Google passa só um texto curto; a foto vem direto do seu servidor. |
 | **Hardware** | Roda em Linux, Windows e macOS, em x86-64, ARM64 e ARMv7 (Raspberry Pi). Detecta GPU NVIDIA, Intel QSV/VAAPI e Raspberry Pi, e dá recomendações. Não exige AVX. |
 
 ## Próximas versões
@@ -80,7 +79,7 @@ O pareamento usa a porta seguinte à do HTTPS (8091 por padrão; os instaladores
 1. No computador: botão *Celular* no alto da tela → *Vincular um celular* (para outra pessoa: *Usuários → Celular*).
 2. No celular, na mesma rede ou pela VPN: abra o aplicativo e digite o endereço do servidor e o código (vale 15 minutos).
 
-O vínculo usa a mesma porta do agente (8091 por padrão). O aplicativo publicado aqui só recebe avisos com ele fechado pelo projeto Firebase com que foi gerado; com outro projeto, use os avisos do navegador, Telegram ou ntfy.
+O vínculo usa a mesma porta do agente (8091 por padrão).
 
 ### Primeiro acesso e HTTPS
 
