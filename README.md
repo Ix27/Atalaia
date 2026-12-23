@@ -36,6 +36,8 @@ Gravador de vídeo em rede (NVR) para uso pessoal. É leve, multiusuário e impo
 | **Relatório do dia** | Tudo o que aconteceu no dia em ordem, com o horário exato: eventos e alertas, períodos sem sinal, buracos na gravação contínua, arquivos com problema, placas, rostos e logins. Resumo por câmera e microfone, versão para imprimir ou salvar em PDF e envio diário opcional por e-mail (pelo seu SMTP, por padrão sem fotos). Cada usuário só vê o que tem permissão para ver. Nenhuma imagem ou áudio sai do servidor. |
 | **Revisão rápida** | Um evento por vez, com o vídeo começando 5 s antes, de 1x a 8x. Teclado: setas para navegar, Enter marca como visto e passa ao próximo. *Marcar todos como vistos*. |
 | **Timelapse** | O dia inteiro ou um trecho, de 60x a 3600x, até 7 dias. Usa só os quadros-chave (leve em CPU fraca) e codifica na GPU NVIDIA quando houver. |
+| **Aplicativo Android** | Mostra no celular o que está no servidor: ao vivo, gravações, alertas, revisão e relatório. **Só assiste**: não usa a câmera nem o microfone do celular, e configurar é no computador. O vínculo é por **código de uso único**, como no agente: cada celular ganha um certificado próprio, com a chave presa ao aparelho, e entra sem senha. Remover o celular corta o acesso na hora. |
+| **Avisos com o Atalaia fechado** | Opcional, pelo **Firebase** com o seu próprio projeto (*Sistema → Firebase*): alertas no navegador e no aplicativo. Pelo Google passa só um texto curto; a foto vem direto do seu servidor. |
 | **Hardware** | Roda em Linux, Windows e macOS, em x86-64, ARM64 e ARMv7 (Raspberry Pi). Detecta GPU NVIDIA, Intel QSV/VAAPI e Raspberry Pi, e dá recomendações. Não exige AVX. |
 
 ## Próximas versões
@@ -50,12 +52,13 @@ Os pacotes trazem **tudo** o que o Atalaia usa: Python próprio, bibliotecas, FF
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
-| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_1.0.0_amd64.deb` | `sudo apt install ./atalaia_1.0.0_amd64.deb` |
-| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-1.0.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-1.0.0-1.x86_64.rpm` |
-| **Qualquer Linux, sem instalar** | `Atalaia-1.0.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
-| **FreeBSD 14** (amd64) | `atalaia-1.0.0-freebsd14-amd64.pkg` | `pkg add atalaia-1.0.0-freebsd14-amd64.pkg` |
-| **macOS 11 ou mais novo** | `Atalaia-1.0.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
-| **Windows 10/11** (64 bits) | `atalaia-1.0.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_1.1.0_amd64.deb` | `sudo apt install ./atalaia_1.1.0_amd64.deb` |
+| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-1.1.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-1.1.0-1.x86_64.rpm` |
+| **Qualquer Linux, sem instalar** | `Atalaia-1.1.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
+| **FreeBSD 14** (amd64) | `atalaia-1.1.0-freebsd14-amd64.pkg` | `pkg add atalaia-1.1.0-freebsd14-amd64.pkg` |
+| **macOS 11 ou mais novo** | `Atalaia-1.1.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
+| **Windows 10/11** (64 bits) | `atalaia-1.1.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Android 7 ou mais novo** (cliente) | `Atalaia-1.1.0-android.apk` | Abrir o arquivo no celular e autorizar a instalação. Veja *Aplicativo Android* abaixo |
 
 - **.deb / .rpm:** programa em `/opt/atalaia`, dados em `/var/lib/atalaia`, serviço `atalaia` (systemd) iniciando com o computador. A porta fica em `/etc/default/atalaia`. Para atualizar, instale o pacote novo: configuração e gravações são mantidas. Para remover: `sudo apt remove atalaia` (`purge` apaga também a configuração; gravações nunca são apagadas).
 - **FreeBSD:** o pacote leva um runtime próprio (Python e FFmpeg dos pacotes oficiais do FreeBSD), então instala sem internet. Serviço `atalaia` (rc.d), dados em `/var/db/atalaia`, porta em `sysrc atalaia_port=8090`. Não há NVENC no FreeBSD.
@@ -71,6 +74,13 @@ Instaladores à parte, sem configuração dentro: `atalaia-agente-<versão>-wind
 3. As webcams e microfones aparecem no servidor. Para mandar também à nuvem: escolha o serviço no agente e clique em *Conectar conta*.
 
 O pareamento usa a porta seguinte à do HTTPS (8091 por padrão; os instaladores do servidor já liberam no firewall). Fechar a janela do agente não para a gravação; ele inicia junto com o computador. Pelo terminal: `atalaia-agente --parear IP CODIGO` e `atalaia-agente --sem-janela`.
+
+### Aplicativo Android
+
+1. No computador: botão *Celular* no alto da tela → *Vincular um celular* (para outra pessoa: *Usuários → Celular*).
+2. No celular, na mesma rede ou pela VPN: abra o aplicativo e digite o endereço do servidor e o código (vale 15 minutos).
+
+O vínculo usa a mesma porta do agente (8091 por padrão). O aplicativo publicado aqui só recebe avisos com ele fechado pelo projeto Firebase com que foi gerado; com outro projeto, use os avisos do navegador, Telegram ou ntfy.
 
 ### Primeiro acesso e HTTPS
 
@@ -115,6 +125,10 @@ Na instalação o Atalaia mede o processador e a GPU (`atalaia --setup-hardware`
 - A IA e seu modelo só ocupam memória se alguma câmera usar a IA. Sem IA o serviço usa cerca de 70 MB de RAM.
 - Com pouca RAM, prefira Linux sem interface gráfica (Debian ou Ubuntu Server). Se for usar a tela do próprio servidor, use o aplicativo *Atalaia* em vez do navegador.
 - Listas grandes de gravações (mais de um milhão de arquivos) abrem em milissegundos: índices e contagens em cache.
+
+## Privacidade e estatísticas de uso
+
+Imagens, sons e gravações ficam no seu servidor. O Atalaia pergunta, uma vez em cada aparelho, se pode enviar ao desenvolvedor estatísticas de uso pelo Google Analytics: telas abertas, funções usadas, papel do usuário (administrador, operador ou visualizador), versão, idioma, tamanho da tela, tempo de uso e um identificador aleatório do aparelho. Como em qualquer conexão, o Google vê o IP de internet de quem envia. **Sem permissão, nada é enviado.** Nunca vão imagens, sons, nomes de câmeras ou usuários, nem o endereço do servidor. Dá para mudar em *Alertas*, e o administrador pode desligar para todos em *Sistema → Firebase*.
 
 ## Esqueci a senha
 
