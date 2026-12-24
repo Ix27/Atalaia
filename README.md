@@ -51,13 +51,13 @@ Os pacotes trazem **tudo** o que o Atalaia usa: Python próprio, bibliotecas, FF
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
-| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_1.1.0_amd64.deb` | `sudo apt install ./atalaia_1.1.0_amd64.deb` |
-| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-1.1.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-1.1.0-1.x86_64.rpm` |
-| **Qualquer Linux, sem instalar** | `Atalaia-1.1.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
-| **FreeBSD 14** (amd64) | `atalaia-1.1.0-freebsd14-amd64.pkg` | `pkg add atalaia-1.1.0-freebsd14-amd64.pkg` |
-| **macOS 11 ou mais novo** | `Atalaia-1.1.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
-| **Windows 10/11** (64 bits) | `atalaia-1.1.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
-| **Android 7 ou mais novo** (cliente) | `Atalaia-1.1.0-android.apk` | Abrir o arquivo no celular e autorizar a instalação. Veja *Aplicativo Android* abaixo |
+| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_1.1.1_amd64.deb` | `sudo apt install ./atalaia_1.1.1_amd64.deb` |
+| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-1.1.1-1.x86_64.rpm` | `sudo dnf install ./atalaia-1.1.1-1.x86_64.rpm` |
+| **Qualquer Linux, sem instalar** | `Atalaia-1.1.1-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
+| **FreeBSD 14** (amd64) | `atalaia-1.1.1-freebsd14-amd64.pkg` | `pkg add atalaia-1.1.1-freebsd14-amd64.pkg` |
+| **macOS 11 ou mais novo** | `Atalaia-1.1.1-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
+| **Windows 10/11** (64 bits) | `atalaia-1.1.1-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Android 7 ou mais novo** (cliente) | `Atalaia-1.1.1-android.apk` | Abrir o arquivo no celular e autorizar a instalação. Veja *Aplicativo Android* abaixo |
 
 - **.deb / .rpm:** programa em `/opt/atalaia`, dados em `/var/lib/atalaia`, serviço `atalaia` (systemd) iniciando com o computador. A porta fica em `/etc/default/atalaia`. Para atualizar, instale o pacote novo: configuração e gravações são mantidas. Para remover: `sudo apt remove atalaia` (`purge` apaga também a configuração; gravações nunca são apagadas).
 - **FreeBSD:** o pacote leva um runtime próprio (Python e FFmpeg dos pacotes oficiais do FreeBSD), então instala sem internet. Serviço `atalaia` (rc.d), dados em `/var/db/atalaia`, porta em `sysrc atalaia_port=8090`. Não há NVENC no FreeBSD.
@@ -127,7 +127,7 @@ Na instalação o Atalaia mede o processador e a GPU (`atalaia --setup-hardware`
 
 ## Privacidade e estatísticas de uso
 
-Imagens, sons e gravações ficam no seu servidor. O Atalaia pergunta, uma vez em cada aparelho, se pode enviar ao desenvolvedor estatísticas de uso pelo Google Analytics: telas abertas, funções usadas, papel do usuário (administrador, operador ou visualizador), versão, idioma, tamanho da tela, tempo de uso e um identificador aleatório do aparelho. Como em qualquer conexão, o Google vê o IP de internet de quem envia. **Sem permissão, nada é enviado.** Nunca vão imagens, sons, nomes de câmeras ou usuários, nem o endereço do servidor. Dá para mudar em *Alertas*, e o administrador pode desligar para todos em *Sistema → Firebase*.
+Imagens, sons e gravações ficam no seu servidor. O Atalaia pergunta, uma vez em cada aparelho, se pode enviar ao desenvolvedor estatísticas de uso pelo Google Analytics: telas abertas, funções usadas, papel do usuário (administrador, operador ou visualizador), versão, idioma, tamanho da tela, tempo de uso e um identificador aleatório do aparelho. Como em qualquer conexão, o Google vê o IP de internet de quem envia. **Sem permissão, nada é enviado.** Nunca vão imagens, sons, nomes de câmeras ou usuários, nem o endereço do servidor. Dá para mudar em *Alertas*, e o administrador pode desligar para todos em *Sistema → Estatísticas de uso*.
 
 ## Esqueci a senha
 
