@@ -59,13 +59,13 @@ Os pacotes trazem **tudo** o que o Atalaia usa: Python próprio, bibliotecas, FF
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
-| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_1.3.0_amd64.deb` | `sudo apt install ./atalaia_1.3.0_amd64.deb` |
-| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-1.3.0-1.x86_64.rpm` | `sudo dnf install ./atalaia-1.3.0-1.x86_64.rpm` |
-| **Qualquer Linux, sem instalar** | `Atalaia-1.3.0-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
-| **FreeBSD 14** (amd64) | `atalaia-1.3.0-freebsd14-amd64.pkg` | `pkg add atalaia-1.3.0-freebsd14-amd64.pkg` |
-| **macOS 11 ou mais novo** | `Atalaia-1.3.0-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
-| **Windows 10/11** (64 bits) | `atalaia-1.3.0-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
-| **Android 7 ou mais novo** (cliente) | `Atalaia-1.3.0-android.apk` | Abrir o arquivo no celular e autorizar a instalação. Veja *Aplicativo Android* abaixo |
+| **Debian, Ubuntu, Mint** (recomendado no servidor) | `atalaia_1.3.1_amd64.deb` | `sudo apt install ./atalaia_1.3.1_amd64.deb` |
+| **Fedora, RHEL, Rocky, openSUSE** | `atalaia-1.3.1-1.x86_64.rpm` | `sudo dnf install ./atalaia-1.3.1-1.x86_64.rpm` |
+| **Qualquer Linux, sem instalar** | `Atalaia-1.3.1-x86_64.AppImage` | `chmod +x` e abrir. Roda como programa comum, com dados em `~/.local/share/atalaia` |
+| **FreeBSD 14** (amd64) | `atalaia-1.3.1-freebsd14-amd64.pkg` | `pkg add atalaia-1.3.1-freebsd14-amd64.pkg` |
+| **macOS 11 ou mais novo** | `Atalaia-1.3.1-macos-apple-silicon.dmg` / `-intel.dmg` | Abrir o .dmg e arrastar para Aplicativos. Na 1ª vez: botão direito → Abrir (o app não tem assinatura Apple) |
+| **Windows 10/11** (64 bits) | `atalaia-1.3.1-windows-x64-setup.exe` | Assistente de instalação; pergunta a porta e configura o serviço e o firewall |
+| **Android 7 ou mais novo** (cliente) | `Atalaia-1.3.1-android.apk` | Abrir o arquivo no celular e autorizar a instalação. Veja *Aplicativo Android* abaixo |
 
 - **.deb / .rpm:** programa em `/opt/atalaia`, dados em `/var/lib/atalaia`, serviço `atalaia` (systemd) iniciando com o computador. A porta fica em `/etc/default/atalaia`. Para atualizar, instale o pacote novo: configuração e gravações são mantidas. Para remover: `sudo apt remove atalaia` (`purge` apaga também a configuração; gravações nunca são apagadas).
 - **FreeBSD:** o pacote leva um runtime próprio (Python e FFmpeg dos pacotes oficiais do FreeBSD), então instala sem internet. Serviço `atalaia` (rc.d), dados em `/var/db/atalaia`, porta em `sysrc atalaia_port=8090`. Não há NVENC no FreeBSD.
@@ -94,6 +94,15 @@ O vínculo usa a mesma porta do agente (8091 por padrão).
 - **No próprio servidor:** abra o aplicativo *Atalaia* ou o navegador em `http://127.0.0.1:8089`.
 - **De outro aparelho:** `https://IP-DO-SERVIDOR:8090`. Numa instalação nova, enquanto não existe usuário, a rede aceita o navegador sem certificado para criar o administrador. Logo em seguida a tela oferece o certificado dele. Baixe e instale: daí em diante só entra quem tiver o certificado.
 - **Quem vem da 0.5:** o endereço de rede passa a ser `https://`. Entre pelo servidor (`http://127.0.0.1:8089`), baixe em *Usuários → Certificado* o pacote de cada pessoa e instale nos aparelhos. Os usuários existentes já ganham certificado na atualização.
+
+### Trocar o servidor de sistema (Windows para Linux, por exemplo)
+
+Use a versão 1.3.1 ou mais nova no servidor novo.
+
+1. No servidor antigo: *Sistema → Backup*, com o histórico. Guarde o arquivo e a senha fora dele.
+2. Leve a pasta de gravações inteira, com o arquivo `.atalaia-pasta.json` da raiz (o mesmo disco ou uma cópia). No Linux, o usuário `atalaia` precisa poder gravar nela.
+3. No servidor novo, na primeira tela: *Já tenho um backup: restaurar*.
+4. Em *Pastas*, a pasta antiga aparece como **corrigir caminho**: clique em *Editar* e informe onde ela está agora. Gravações, alertas e marcas de protegida acompanham.
 
 ### Migrando do Agent DVR
 
